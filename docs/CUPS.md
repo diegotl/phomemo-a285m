@@ -319,12 +319,24 @@ no runtime Homebrew dependency.
 
 ### Remove the driver
 
+If you installed the `.pkg`, download **Source code (zip)** from the
+[release you installed](https://github.com/diegotl/phomemo-a285m/releases) and
+unzip it. If you built from source, use your existing checkout. In Terminal,
+run the script from that folder as the macOS user whose printer was set up.
+
 ```sh
 sudo ./cups/uninstall.sh
 ```
 
-The Bluetooth permission entry may remain in System Settings; remove it
-manually for a completely clean uninstall.
+For a `.pkg` installation, you can also remove the installer receipt after
+the script finishes.
+
+```sh
+sudo pkgutil --forget dev.trevisa.a285m.installer
+```
+
+You can remove the `a285m` entry in **System Settings → Privacy & Security →
+Bluetooth** to clear its Bluetooth permission.
 
 ## License note
 

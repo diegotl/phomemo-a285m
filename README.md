@@ -11,9 +11,10 @@ monochrome thermal printer.
 
 ## Install
 
-Download the signed Apple Silicon `.pkg` from [GitHub Releases](https://github.com/diegotl/phomemo-a285m/releases)
-when a release is available. Open it while signed in to the macOS desktop.
-After installation, select **Phomemo A285M** in the Print dialog.
+On an Apple Silicon Mac running macOS 27.2 or newer, download the `.pkg` from
+[the latest release](https://github.com/diegotl/phomemo-a285m/releases/latest).
+Double-click the package and follow the installer prompts. You can then select
+**Phomemo A285M** in the macOS Print dialog.
 
 ## Build
 
@@ -60,6 +61,23 @@ bridge runs in your user session, starts when a job arrives, and exits after
 
 The same queue works with `lp -d Phomemo_A285M -o fit-to-page document.pdf`.
 See the [CUPS guide](docs/CUPS.md) for options, troubleshooting, and removal.
+
+## Uninstall
+
+If you installed the `.pkg`, download **Source code (zip)** from the
+[release you installed](https://github.com/diegotl/phomemo-a285m/releases) and
+unzip it. If you built from source, use your existing checkout.
+
+From that folder, run this command in Terminal using the macOS account where
+the printer was set up.
+
+```sh
+sudo ./cups/uninstall.sh
+```
+
+The script removes the print queue, driver files, and your LaunchAgent. See
+the [CUPS guide](docs/CUPS.md#remove-the-driver) for removing the package
+receipt and Bluetooth permission entry.
 
 ## Compatibility
 

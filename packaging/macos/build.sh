@@ -33,7 +33,10 @@ source_root="$repo"
 if ! $unsigned; then
     : "${A285M_APP_SIGNING_IDENTITY:?Set the Developer ID Application identity}"
     : "${A285M_INSTALLER_SIGNING_IDENTITY:?Set the Developer ID Installer identity}"
-    : "${A285M_NOTARY_PROFILE:?Set the notarytool Keychain profile name}"
+    if [[ -z "${A285M_NOTARY_PROFILE:-}" ]]; then
+        : "${A285M_ASC_PROFILE:?Set a notarytool Keychain profile or an asc authentication profile}"
+        command -v asc >/dev/null
+    fi
     if [[ -n "$(git -C "$repo" status --porcelain --untracked-files=normal)" ]]; then
         echo "Commit the release sources before building the signed package." >&2
         exit 1
@@ -127,7 +130,11 @@ if $unsigned; then
     productbuild --distribution "$work/Distribution.xml" --package-path "$work" "$work/$pkg_name"
 else
     productbuild --distribution "$work/Distribution.xml" --package-path "$work" "${sign_args[@]}" "$work/$pkg_name"
-    xcrun notarytool submit "$work/$pkg_name" --keychain-profile "$A285M_NOTARY_PROFILE" --wait
+    if [[ -n "${A285M_NOTARY_PROFILE:-}" ]]; then
+        xcrun notarytool submit "$work/$pkg_name" --keychain-profile "$A285M_NOTARY_PROFILE" --wait
+    else
+        asc --profile "$A285M_ASC_PROFILE" notarization submit --file "$work/$pkg_name" --wait
+    fi
     xcrun stapler staple "$work/$pkg_name"
     xcrun stapler validate "$work/$pkg_name"
     pkgutil --check-signature "$work/$pkg_name"
