@@ -33,6 +33,10 @@ A285M_NOTARY_PROFILE="phomemo-notary" \
   ./packaging/macos/build.sh /path/to/lzo-2.10.tar.gz
 ```
 
+If `asc` already has an authenticated App Store Connect team profile with
+Apple Notary API access, set `A285M_ASC_PROFILE` to that profile name in
+place of `A285M_NOTARY_PROFILE`.
+
 The build signs the executables and installer, submits the installer to Apple,
 and staples the notarization ticket. It also creates a corresponding source
 archive containing the exact project revision and LZO archive used to build
