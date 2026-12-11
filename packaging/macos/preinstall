@@ -1,0 +1,8 @@
+#!/bin/bash
+
+set -euo pipefail
+if [[ "${3:-}" != / ]]; then
+    echo "Install the driver on the running macOS startup volume." >&2
+    exit 1
+fi
+exec /bin/bash "$(dirname "$0")/configure.sh" --check

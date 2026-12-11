@@ -9,6 +9,12 @@ monochrome thermal printer.
 | macOS Print dialog | An A4 CUPS queue with roll and sheet settings, print density, and roll auto-crop |
 | Command line | Print text, images, and PDFs, check printer status, and preview the raster without using paper |
 
+## Install
+
+Download the signed Apple Silicon `.pkg` from [GitHub Releases](https://github.com/diegotl/phomemo-a285m/releases)
+when a release is available. Open it while signed in to the macOS desktop.
+After installation, select **Phomemo A285M** in the Print dialog.
+
 ## Build
 
 The current build uses an Apple Silicon Mac, Xcode Command Line Tools, and
@@ -40,7 +46,7 @@ if it is connected.
 ./build/a285m print --pdf document.pdf
 ```
 
-## Use the macOS Print dialog
+## Install from a source build
 
 ```sh
 sudo ./cups/install.sh
@@ -74,6 +80,7 @@ See the [CUPS guide](docs/CUPS.md) for options, troubleshooting, and removal.
 - [CUPS installation and operation](docs/CUPS.md)
 - [BLE protocol reference](docs/PROTOCOL.md)
 - [Interoperability findings and hardware tests](docs/FINDINGS.md)
+- [Building the release installer](docs/RELEASING.md)
 
 The CLI lives in `Sources/CLI`, the CoreBluetooth transport in
 `Sources/Bluetooth`, and the rasterizer and printer commands in
@@ -83,10 +90,10 @@ are in `Sources/CUPS`. The CUPS filter, PPD, and installer scripts are in
 
 ## License
 
-The project's source is covered by the [MIT license](LICENSE). The CLI and
-CUPS filter statically link Homebrew's LZO library. Review the
-[LZO license](https://formulae.brew.sh/formula/lzo) before distributing
-compiled binaries.
+The project's source is covered by the [MIT license](LICENSE). The release
+installer includes CLI and CUPS filter binaries that statically link
+[LZO](https://formulae.brew.sh/formula/lzo). The combined binaries are
+distributed under GPL-2.0-or-later with corresponding source.
 
 Phomemo is a trademark of its respective owner. This project is independent
 of Phomemo.
