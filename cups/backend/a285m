@@ -1,0 +1,9 @@
+#!/bin/sh
+# CUPS backend for the Phomemo A285M.
+#
+# CUPS invokes this as:
+#   a285m <job-id> <user> <title> <copies> <options> [file]
+# or with no arguments for device discovery. The actual BLE connection is
+# owned by the per-user a285m daemon; this process only forwards the job and
+# reports the daemon's result back to the scheduler.
+exec /usr/local/bin/a285m cups "$@"
