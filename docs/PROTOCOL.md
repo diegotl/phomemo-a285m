@@ -90,7 +90,7 @@ wrapper.
 | Bytes | Purpose | Notes |
 |---|---|---|
 | `1B 40` | `ESC @` reset | Used at the start of the working job |
-| `1F 11 8C 04` | model / DPI init | App constant; included in the working job |
+| `1F 11 8C 04` | model init (does not select 300 DPI) | App constant; included in the working job |
 | `1F 11 0B` | continuous media | Roll paper |
 | `1F 11 0A` | gap/label media | Seen in app table; untested |
 | `1F 11 26` | black-mark media | Seen in app table; untested |
@@ -145,18 +145,18 @@ job header, then one `GS v 0` raster block per page.
 - There is no inversion in the protocol; invert your image before packing.
 
 If the image is taller than 65535 lines, split it into multiple `GS v 0`
-blocks. At 300 DPI that is 5.5 m of paper, so one block is normally enough.
+blocks. At 8 dots/mm that is 8.2 m of paper, so one block is normally enough.
 
 ### Width must match the paper
 
-The A285M has an A4-width print head. At 300 DPI, A4 is 2480 dots and 310
+The A285M has an A4-width print head at 203 DPI (8 dots/mm). A4 is 1680 dots and 210
 bytes per line. The CUPS driver and the CLI default to this width.
 
 If you send a narrower raster, the printer centers it on the A4 head instead
 of starting at the left edge. Use the full A4 width for normal jobs; the CLI's
 `--width-mm` option exists only for intentionally narrow media.
 
-The CLI uses `round(mm * 300 / 25.4)` dots and `ceil(dots / 8)` bytes per
+The CLI uses `round(mm * 8)` dots and `ceil(dots / 8)` bytes per
 line.
 
 ## 4a. Density levels (official mapping)
@@ -202,8 +202,8 @@ share density value 4 but differ in the heat command.
 
 The M832 driver treats A4/Letter as cut sheets:
 
-- Pad the raster with blank lines to the full sheet length (3508 lines for A4
-  at 300 DPI, 3300 for Letter).
+- Pad the raster with blank lines to the full sheet length (2376 lines for A4
+  at 8 dots/mm, 2235 for Letter).
 - Do **not** send the `1B 64` feed commands.
 - The printer ejects the sheet as a whole.
 

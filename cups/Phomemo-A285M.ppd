@@ -42,8 +42,8 @@
 
 *OpenUI *Resolution/Output Resolution: PickOne
 *OrderDependency: 10 AnySetup *Resolution
-*DefaultResolution: 300dpi
-*Resolution 300dpi/300 DPI: "<</HWResolution[300 300]>>setpagedevice"
+*DefaultResolution: 203dpi
+*Resolution 203dpi/203 DPI: "<</HWResolution[203 203]>>setpagedevice"
 *CloseUI: *Resolution
 
 *OpenUI *Density/Print Density: PickOne

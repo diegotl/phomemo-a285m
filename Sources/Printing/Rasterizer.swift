@@ -20,8 +20,8 @@ enum RasterError: Error, CustomStringConvertible {
 }
 
 enum Rasterizer {
-    /// 300 DPI: one point (1/72 inch) is 300/72 pixels.
-    static let scale: CGFloat = 300.0 / 72.0
+    /// Printer resolution: one point (1/72 inch) is dpi/72 pixels.
+    static let scale: CGFloat = CGFloat(A285MProtocol.dpi / 72.0)
 
     // MARK: - Public
 
@@ -29,7 +29,7 @@ enum Rasterizer {
         _ text: String,
         widthDots: Int,
         fontSize: CGFloat = 11,
-        marginDots: Int = 24
+        marginDots: Int = 16
     ) throws -> RasterImage {
         let usableWidthDots = max(1, widthDots - 2 * marginDots)
         let usableWidthPoints = CGFloat(usableWidthDots) / scale

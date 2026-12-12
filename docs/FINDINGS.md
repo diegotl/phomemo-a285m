@@ -9,7 +9,8 @@ print experiments. The protocol reference lives in `PROTOCOL.md`.
 ## 1. The device
 
 The A285M is a portable direct-thermal printer in the Phomemo M832 family. It
-uses thermal paper (no ink) and prints black only at 300 DPI.
+uses thermal paper (no ink) and prints black only. The vendor spec says
+300 DPI, but the print head places 8 dots per mm (203 DPI); see section 10.
 
 Official specifications (from the Phomemo troubleshooting PDF and product
 listings):
@@ -18,7 +19,7 @@ listings):
 |---|---|
 | Dimensions | 265 × 78 × 45 mm |
 | Weight | ~690 g |
-| Resolution | 300 DPI |
+| Resolution | 300 DPI (vendor claim; measured 203 DPI, see section 10) |
 | Print width | up to 216 mm |
 | Paper | A4, US Letter, rolls 53/80/110/210/216 mm |
 | Paper types | single sheets, roll, fan-fold with black marks |
@@ -91,7 +92,7 @@ open-source M832 driver:
 | `1F 11 02 03` / `1F 11 02 0D` | `0x380BF10`, `0x380CC80` | density presets (inferred) |
 | `1F 11 35 00` | `0x3809B60` | raw raster |
 | `1F 11 35 01` | `0x3809BC0` | compressed raster |
-| `1F 11 8C 04` | `0x37F9DC0` | model/DPI init (inferred) |
+| `1F 11 8C 04` | `0x37F9DC0` | model init (inferred; does not select 300 DPI) |
 | `1F 11 11` | `0x38270A0` | status query |
 | `1D 76 30` | `0x2D665D0` (data), `0x206DB1C` (code) | `GS v 0` raster |
 | `1B 64 02` | `0x380C010`, ... | feed |
@@ -180,6 +181,7 @@ Notes:
 
 All experiments used the BLE `FF02`/`FF03` transport, `writeWithoutResponse`,
 chunked writes, and a short text raster. The raster was generated at 300 DPI
+(later found to be wrong; the head is 203 DPI)
 with MSB-first bit order and 1 = black.
 
 ### Attempt 1 — M832 sequence at 50 mm
@@ -394,8 +396,8 @@ The CLI defaults to compressed raster. `--no-compress` uses the raw 256-row
 band path. `--official` prints the six official density levels.
 
 The early protocol work used a narrow 110 mm test roll. The final CLI default
-and the CUPS driver target the printer's A4 width: 210 mm, 2480 dots at
-300 DPI.
+and the CUPS driver target the printer's A4 width: 210 mm, 1680 dots at
+203 DPI (8 dots/mm).
 
 ### Status queries
 
@@ -448,8 +450,37 @@ filters as bare tokens, not `name=value` pairs. `AutoCrop=True` becomes
 Hardware validation:
 
 - An A4-width test page printed through `lp` on an A4 roll. The full-width bar
-  reached both edges, both edge markers were visible, and auto-crop printed a
-  short strip instead of a full 297 mm page.
+  reached both edges and auto-crop printed a short strip instead of a full
+  297 mm page. This was at the wrong 300 DPI; see section 10.
 - A two-page A4 PDF passed through the full scheduler/filter/backend chain in
   dry-run mode and produced two pages in one job.
 - A long multi-page hardware print has not yet been validated.
+
+## 10. Resolution correction: 203 DPI, not 300
+
+The driver first assumed the vendor's 300 DPI. On 2026-12-12 an A4 PDF with
+two 40 mm QR codes, centered on the page, printed wrong through CUPS. The
+filter output was correct: 2480 dots wide, QR codes at 59.5–99.5 mm and
+111.4–150.5 mm. On paper, the QR codes measured about 59 mm, the first started
+84 mm from the left edge, and only 49 mm of the second was visible.
+
+Those numbers fit 8 dots per mm: 473 dots = 59 mm, and 703 dots = 87.9 mm from
+the head origin, about 4 mm left of the paper edge. A calibration strip
+confirmed it. A ruler drawn at 8 dots/mm matched a real ruler (5 mm marks).
+The 300 DPI ruler's marks came out 7.4 mm apart, and a 320-dot square measured
+40 × 40 mm. The job used the normal header, including `1F 11 8C 04`, so that
+command does not select 300 DPI.
+
+The earlier "full-width bar reached both edges" check could not catch this. A
+2480-dot bar at 8 dots/mm is 310 mm long and still fills a 210 mm page; the
+printer drops dots past the head.
+
+The driver now uses 203 DPI everywhere: the PPD `HWResolution` is 203, the CLI
+renders at 203.2 DPI (8 dots/mm), A4 is 1680 dots (210 bytes) wide, and an A4
+sheet is 2376 rows.
+
+Hardware check (same day): the same PDF printed through the CUPS queue at
+203 DPI. Both QR codes measured 40 × 40 mm, the second was fully visible, and
+the left and right gaps both matched the expected 59.5 mm. The 1680-dot raster
+lines up with the A4 paper with no horizontal correction. Whether `1F 11 8C 03` or another setting gives a
+true 300 DPI mode is untested.

@@ -95,7 +95,7 @@ dithering; without it, pixels are thresholded at 50% luminance.
 ./build/a285m print --pdf invoice.pdf
 ```
 
-Every page is rendered at 300 DPI and scaled to the paper width. Multi-page
+Every page is rendered at 203 DPI (8 dots/mm) and scaled to the paper width. Multi-page
 PDFs are sent as one job.
 
 A4 raster pages are about 1.1 MB raw. The CLI compresses them by default, so
@@ -173,7 +173,7 @@ Raw `0`–`15` is also accepted. This replaces the earlier M832-style
 | `--density LEVEL` | `0` | `default`, `light`, `medium`, `heavy`/`strong`, `veryheavy`, `special`, or raw `0`–`15` |
 | `--no-compress` | off | Disable LZO compressed raster (`1F 11 35 01`) |
 | `--paper MODE` | `roll` | `roll` or `sheet` |
-| `--sheet-height N` | `3508` | Sheet height in dots for sheet mode (A4) |
+| `--sheet-height N` | `2376` | Sheet height in dots for sheet mode (A4) |
 | `--feed N` | `2` | Extra feed lines at the end of a roll job |
 | `--dither` | off | Floyd–Steinberg dithering for images/PDFs |
 | `--dry-run` | off | Build the job, do not connect |
@@ -186,7 +186,7 @@ Raw `0`–`15` is also accepted. This replaces the earlier M832-style
 | `--timeout N` | `600` | Overall BLE timeout |
 | `--scan-duration N` | `5` | Scan time for `scan` |
 | `--font-size N` | `11` | Text size in points |
-| `--margin N` | `24` | Text margin in dots |
+| `--margin N` | `16` | Text margin in dots |
 | `-v, --verbose` | off | BLE progress and status notifications |
 | `-h, --help` | — | Usage |
 

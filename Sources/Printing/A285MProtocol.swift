@@ -20,7 +20,7 @@ struct PrintOptions {
     var density: UInt8 = 0          // official UI level: 0, 1, 2, 3, 4, 13
     var paper: PaperMode = .roll
     var feedLines: UInt8 = 0x02
-    var sheetHeightDots: Int = 3508 // A4 at 300 DPI
+    var sheetHeightDots: Int = A285MProtocol.a4HeightDots
     var compress: Bool = true
 }
 
@@ -61,7 +61,12 @@ struct RasterImage {
 }
 
 enum A285MProtocol {
-    static let dotsPerMM = 300.0 / 25.4
+    /// The print head places 8 dots per mm (203.2 DPI). The vendor spec says
+    /// 300 DPI, but a calibration print measured 8 dots/mm on the tested unit.
+    static let dpi = 203.2
+    static let dotsPerMM = dpi / 25.4
+    /// A4 height (297 mm) in dots.
+    static let a4HeightDots = 2376
     private static let lzoReady: Bool = {
         a285m_lzo_init() == 0
     }()
@@ -143,7 +148,7 @@ enum A285MProtocol {
         // ESC @ — reset the printer.
         d.append(contentsOf: [0x1B, 0x40])
 
-        // App's model/DPI init. Observed in the official app's command table.
+        // App's model init (does not change the 203 DPI resolution). Observed in the official app's command table.
         d.append(contentsOf: [0x1F, 0x11, 0x8C, 0x04])
 
         // Continuous media. Sheets also use this in the reference M832 driver;

@@ -7,7 +7,7 @@
  *
  * Protocol details (confirmed against the official Android SDK):
  *   ESC @
- *   1F 11 8C 04          model/DPI init
+ *   1F 11 8C 04          model init
  *   1F 11 0B             continuous media
  *   1F 11 02 <value>     density
  *   1F 11 37 <heat>      heat
@@ -192,7 +192,7 @@ static int put_density(FILE *out, int level) {
 static int put_job_header(FILE *out, int level) {
     unsigned char header[] = {
         0x1B, 0x40,             /* ESC @ */
-        0x1F, 0x11, 0x8C, 0x04, /* model / 300 DPI init */
+        0x1F, 0x11, 0x8C, 0x04, /* model init (head is 203 DPI) */
         0x1F, 0x11, 0x0B        /* continuous media */
     };
     if (write_bytes(out, header, sizeof(header)) != 0) return -1;
@@ -495,7 +495,7 @@ int main(int argc, char *argv[]) {
             }
             /* Keep a small top margin (2 mm) so the first printed row is not
              * right at the tear edge. */
-            const unsigned top_margin = 24;
+            const unsigned top_margin = 16; /* 2 mm at 8 dots/mm */
             start_row = first > top_margin ? first - top_margin : 0;
             printable_height = last - start_row;
         }

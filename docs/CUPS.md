@@ -96,10 +96,10 @@ selects how that page is supplied:
 
 ### What Auto-crop does
 
-CUPS always gives the filter a full A4-height raster (3508 rows at 300 DPI),
+CUPS always gives the filter a full A4-height raster (2374 rows at 203 DPI),
 even when the page contains only a short note at the top.
 
-On roll paper, printing all 3508 rows would feed a full 297 mm for a page that
+On roll paper, printing all 2374 rows would feed a full 297 mm for a page that
 may only need 40 mm. `AutoCrop=True` (the default) makes the filter:
 
 1. find the first and last raster rows that contain any black pixels;
@@ -209,8 +209,9 @@ The named density values map to the official two-command sequence:
 - The queue was installed with `lpadmin` and the PPD reports a single
   `iso_a4_210x297mm` media size.
 - An A4-width test page printed through `lp` on an A4 roll: the full-width
-  top bar reached both edges, the left and right edge markers were visible,
-  and auto-crop used a short strip (about 50 mm) instead of a full 297 mm page.
+  top bar reached both edges and auto-crop used a short strip instead of a
+  full 297 mm page. This ran at the old, wrong 300 DPI setting, which scaled
+  content by 1.48 and cut off the right side; see `FINDINGS.md` section 10.
 - The daemon held the Bluetooth permission in the user session, performed the
   lid/paper preflight, and reported completion only after `1A 0F 0C`.
 - Firmware and serial queries were verified on hardware (firmware `2.0.0`
@@ -236,9 +237,11 @@ backend load no Homebrew libraries at runtime.
 
 ## Architecture details
 
-- Raster resolution: 300 DPI.
-- A4 width: 210 mm = 2480 dots; 310 bytes per raster row.
-- A4 height: 297 mm = 3508 dots, reduced by auto-crop on roll paper.
+- Raster resolution: 203 DPI (8 dots/mm). The vendor spec says 300 DPI; see
+  `FINDINGS.md` section 10.
+- A4 width: 210 mm = 1678 dots from CUPS, padded to 210 bytes (1680 dots) per
+  raster row.
+- A4 height: 297 mm = 2374 dots from CUPS, reduced by auto-crop on roll paper.
 - Compression: `1F 11 35 01`, 8-byte `GS v 0` header, 4096-byte LZO1X-1
   blocks, each prefixed by a 3-byte length.
 - The daemon performs the lid/paper preflight and waits for `1A 0F 0C`

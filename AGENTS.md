@@ -9,7 +9,8 @@ Before making changes, read `docs/PROTOCOL.md`, `docs/CUPS.md`,
 
 Native macOS CLI and CUPS driver for the Phomemo A285M thermal printer.
 The tested unit is A4-width (210 mm), uses BLE for data, and runs firmware
-2.0.0.
+2.0.0. The print head is **203 DPI (8 dots/mm)**, not the 300 DPI in the
+vendor spec; see `docs/FINDINGS.md` section 10.
 
 ## Hard constraints
 
@@ -25,6 +26,8 @@ The tested unit is A4-width (210 mm), uses BLE for data, and runs firmware
 - Use **Write Request** (`withResponse`), 180/182-byte chunks, and wait for the
   ATT write callback. Do not switch to Write Command.
 - Wait for `1A 0F 0C` (motor stopped) before reporting job completion.
+- Render at **203 DPI** (A4 = 1680 dots, 210 bytes per row). Do not go back to
+  300 DPI: it prints 1.48x too large and cuts off the right side.
 
 ## Build and install
 
@@ -72,6 +75,8 @@ Implemented and installed:
 - `a285m status` shows serial/firmware and battery when the printer reports it.
 - Daemon logs firmware/serial per job; low-battery guard uses the latest report.
 - A4 full-width CUPS print and status-preflight print validated on roll.
+- 203 DPI validated on hardware: a PDF with 40 mm QR codes printed at exact
+  size and position through the CUPS queue.
 - Multi-page A4 dry-run validated; sheet mode not hardware-validated.
 
 Known limitations:

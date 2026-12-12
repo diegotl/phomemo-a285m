@@ -23,7 +23,7 @@ struct CLIOptions {
     var maxDensity = 15
     var sentence = "The quick brown fox jumps over the lazy dog."
     var paper: PaperMode = .roll
-    var sheetHeightDots: Int = 3508
+    var sheetHeightDots: Int = A285MProtocol.a4HeightDots
     var feedLines: UInt8 = 2
     var dither = false
     var dryRun = false
@@ -37,7 +37,7 @@ struct CLIOptions {
     var verbose = false
 
     var fontSize: Double = 11
-    var marginDots = 24
+    var marginDots = 16
 
     var help = false
 }
@@ -79,7 +79,7 @@ func usage() -> String {
       --max-density N     Last level for density-test (default 15)
       --sentence TEXT     Sentence repeated in density-test
       --paper MODE        roll or sheet (default roll)
-      --sheet-height N    Sheet height in dots for sheet mode (default 3508 = A4)
+      --sheet-height N    Sheet height in dots for sheet mode (default 2376 = A4)
       --feed N            Extra feed lines at end of roll job (default 2)
       --dither            Floyd–Steinberg dithering for images/PDFs
       --dry-run           Build the job but do not connect to the printer
@@ -94,7 +94,7 @@ func usage() -> String {
       --timeout N         Overall BLE timeout in seconds (default 600)
       --scan-duration N   Seconds to scan in scan mode (default 5)
       --font-size N       Text font size in points (default 11)
-      --margin N          Text margin in dots (default 24)
+      --margin N          Text margin in dots (default 16)
       -v, --verbose       Print BLE progress and status notifications
       -h, --help          Show this help
 
@@ -567,7 +567,7 @@ func runDensityTest(options: CLIOptions) throws {
         headerText,
         widthDots: widthDots,
         fontSize: fontSize,
-        marginDots: 6
+        marginDots: 4
     )
 
     let densityNames: [UInt8: String] = [
@@ -590,7 +590,7 @@ func runDensityTest(options: CLIOptions) throws {
             text,
             widthDots: widthDots,
             fontSize: fontSize,
-            marginDots: 6
+            marginDots: 4
         )
         lines.append((level, image))
     }

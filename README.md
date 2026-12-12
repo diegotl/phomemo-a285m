@@ -1,8 +1,8 @@
 # Phomemo A285M for macOS
 
 Print to a Phomemo A285M over Bluetooth LE from the **macOS Print dialog** or
-with **`a285m`** in Terminal. This is an independent driver for the 300 dpi
-monochrome thermal printer.
+with **`a285m`** in Terminal. This is an independent driver for the 203 dpi
+(8 dots/mm) monochrome thermal printer.
 
 | Use | What you get |
 | --- | --- |
