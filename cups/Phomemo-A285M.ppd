@@ -40,6 +40,21 @@
 *DefaultPaperDimension: A4
 *PaperDimension A4: "595.276 841.890"
 
+*% CUPS renders 8-bit grayscale; the filter converts it to 1-bit itself.
+*% CUPS's own 1-bit output halftones anti-aliased edges into speckles.
+*OpenUI *ColorModel/Color Mode: PickOne
+*OrderDependency: 10 AnySetup *ColorModel
+*DefaultColorModel: Gray
+*ColorModel Gray/Grayscale: "<</cupsColorOrder 0/cupsColorSpace 0/cupsBitsPerColor 8>>setpagedevice"
+*CloseUI: *ColorModel
+
+*OpenUI *Rendering/Rendering: PickOne
+*OrderDependency: 10 AnySetup *Rendering
+*DefaultRendering: Sharp
+*Rendering Sharp/Sharp (text, QR codes, line art): ""
+*Rendering Photo/Photo (dithered shading): ""
+*CloseUI: *Rendering
+
 *OpenUI *Resolution/Output Resolution: PickOne
 *OrderDependency: 10 AnySetup *Resolution
 *DefaultResolution: 203dpi

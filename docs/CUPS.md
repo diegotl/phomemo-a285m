@@ -169,6 +169,7 @@ The options we expose are under **Printer Options**:
 - **Media Type**: Roll or Sheet
 - **Print Density**: Default, Light, Medium, Heavy, Very Heavy, Special
 - **Auto-crop to Content**: On/Off (roll only)
+- **Rendering**: Sharp (text, QR codes, line art) or Photo (dithered shading)
 
 Paper Size is defined by the PPD. The top-level panes (Copies, Pages, Paper
 Size, Orientation, Scaling, Layout, Paper Handling, Printer Options, Printer
@@ -186,12 +187,31 @@ For A4 documents no scaling is needed. For US Letter or other sizes, expand
 | `Density` | `Default`, `Light`, `Medium`, `Heavy`, `VeryHeavy`, `Special` | `Default` | Official A285M density sequence |
 | `MediaType` | `Roll`, `Sheet` | `Roll` | Roll feeds between pages; sheet does not |
 | `AutoCrop` | `True`, `False` | `True` | Trim leading/trailing white rows on roll paper |
+| `Rendering` | `Sharp`, `Photo` | `Sharp` | 50% threshold, or Floyd–Steinberg dithering |
 
 Show the queue's options:
 
 ```sh
 lpoptions -p Phomemo_A285M -l
 ```
+
+### Rendering
+
+The PPD asks CUPS for 8-bit grayscale (`ColorModel=Gray`), and the filter
+converts it to 1-bit itself. Do not switch back to CUPS 1-bit output: CUPS
+halftones the grey, anti-aliased edges of scaled images, which prints QR codes
+and barcodes with speckled edges and stray dots.
+
+- `Rendering=Sharp` (default) sets each pixel black below 50% luminance and
+  white otherwise. Edges stay clean; grey areas become solid black or white.
+- `Rendering=Photo` uses Floyd–Steinberg dithering to approximate shading.
+
+```sh
+lp -d Phomemo_A285M -o Rendering=Photo photo.jpg
+```
+
+The filter still accepts the older `Dither=fs` option and still reads 1-bit
+raster input.
 
 The named density values map to the official two-command sequence:
 
@@ -350,9 +370,6 @@ and the LZO dependency used in compiled builds.
 
 - One BLE job at a time; CUPS serializes jobs for the queue.
 - A4 media only in the PPD: 210 x 297 mm.
-- CUPS converts the job to 1-bit raster before this filter runs, so photo
-  halftoning is done by macOS Core Graphics. For finer control, use the CLI's
-  `--dither` path.
 - Multi-page jobs have been verified through the scheduler in dry-run mode;
   a long multi-page hardware print has not yet been validated.
 - Sheet mode is plumbed through but has not been validated on hardware.

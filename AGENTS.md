@@ -70,7 +70,9 @@ the agent. See `docs/CUPS.md`.
 Implemented and installed:
 
 - A4-only CUPS queue `Phomemo_A285M` with `MediaType` (Roll/Sheet), `Density`,
-  and `AutoCrop`. No `RightHalf`.
+  `AutoCrop`, and `Rendering` (Sharp/Photo). No `RightHalf`.
+- CUPS sends 8-bit grayscale; the filter thresholds or dithers it. Do not
+  return to CUPS 1-bit output, which speckles the edges of scaled QR codes.
 - Official LZO compressed raster, 4096-byte blocks, static LZO.
 - `a285m status` shows serial/firmware and battery when the printer reports it.
 - Daemon logs firmware/serial per job; low-battery guard uses the latest report.

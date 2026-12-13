@@ -151,7 +151,12 @@ static int bool_option(int argc, char *argv[], const char *name, int fallback) {
     return value >= 0 ? value : fallback;
 }
 
+/* Rendering=Photo dithers with Floyd-Steinberg; Rendering=Sharp (default)
+ * thresholds at 50%. The older Dither=fs option is still accepted. */
 static int dither_enabled(int argc, char *argv[]) {
+    const char *rendering = find_option(argc, argv, "Rendering");
+    if (rendering) return strncasecmp(rendering, "photo", 5) == 0;
+
     const char *value = find_option(argc, argv, "Dither");
     if (!value) return 0;
     if (strncasecmp(value, "fs", 2) == 0) return 1;
